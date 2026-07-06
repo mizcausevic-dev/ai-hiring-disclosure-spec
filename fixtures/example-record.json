@@ -1,0 +1,34 @@
+{
+  "hiring_disclosure_version": "0.1",
+  "record_id": "7c2e4a91-1d3f-4b88-9e2a-6f0c1d8b5a33",
+  "tool_ref": {
+    "name": "ExampleScreenAI",
+    "vendor": "Example Vendor Inc",
+    "purpose": "Resume screening and candidate ranking"
+  },
+  "disclosure_type": "bias_audit_summary",
+  "jurisdiction_basis": [
+    "nyc_ll144",
+    "eu_ai_act_annex_iii"
+  ],
+  "event_date": "2026-06-15",
+  "candidate_ref": "sha256:hashed-candidate-example-001",
+  "bias_audit_ref": {
+    "auditor": "Example Independent Auditors LLC",
+    "scope": "Adverse impact ratio by race and sex categories, 2025 hiring cycle",
+    "published_url": "https://example.com/bias-audit-summary-2026",
+    "adverse_impact_ratio": 0.92
+  },
+  "human_oversight": null,
+  "retention_class": "standard-7yr",
+  "disclaimer": "This AI Hiring Disclosure Record is a governance artifact generated for audit and traceability. It does not constitute legal advice or a determination of compliance with NYC Local Law 144, the EU AI Act, or any other law. Employers remain responsible for their own regulatory obligations.",
+  "attestation": {
+    "record_hash": "e54996a59b1c43df99a09ee9cf9222c450c1c61f4a4aa3bbeb137dbf34d9f82f",
+    "signature": "9a8b7c6d5e4f30211203344556677889aabbccddeeff001122334455667788999a8b7c6d5e4f30211203344556677889aabbccddeeff00112233445566778899",
+    "algorithm": "ed25519",
+    "signing_key_id": "kg-signing-key-2026-001",
+    "signed_at": "2026-06-15T18:00:00Z",
+    "chain_index": 0,
+    "prev_record_hash": null
+  }
+}

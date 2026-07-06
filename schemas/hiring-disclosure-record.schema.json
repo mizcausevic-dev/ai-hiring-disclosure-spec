@@ -1,0 +1,161 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/mizcausevic-dev/ai-hiring-disclosure-spec/blob/main/schemas/hiring-disclosure-record.schema.json",
+  "title": "AI Hiring Disclosure Record",
+  "description": "v0.1. A signed, hash-chained disclosure record for AI-assisted hiring tools, anchored to NYC Local Law 144 (AEDT candidate notice + independent bias audit) and EU AI Act Annex III (high-risk employment AI). Detection key: hiring_disclosure_version.",
+  "type": "object",
+  "required": [
+    "hiring_disclosure_version",
+    "record_id",
+    "tool_ref",
+    "disclosure_type",
+    "jurisdiction_basis",
+    "event_date",
+    "candidate_ref",
+    "attestation"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "hiring_disclosure_version": {
+      "description": "Spec version and canonical detection field. Must be '0.1' for this schema.",
+      "type": "string",
+      "const": "0.1"
+    },
+    "record_id": {
+      "description": "Unique identifier for this disclosure event (UUID recommended).",
+      "type": "string",
+      "format": "uuid"
+    },
+    "tool_ref": {
+      "description": "The AI hiring tool being disclosed.",
+      "type": "object",
+      "required": ["name", "vendor", "purpose"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "vendor": { "type": "string", "minLength": 1 },
+        "purpose": { "type": "string", "minLength": 1 }
+      }
+    },
+    "disclosure_type": {
+      "description": "What kind of disclosure event this record captures.",
+      "type": "string",
+      "enum": [
+        "pre_use_candidate_notice",
+        "bias_audit_summary",
+        "alternative_process_request",
+        "high_risk_classification_notice",
+        "human_oversight_log"
+      ]
+    },
+    "jurisdiction_basis": {
+      "description": "Regulatory regimes this record satisfies. One event can satisfy both at once.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": ["nyc_ll144", "eu_ai_act_annex_iii", "other"]
+      }
+    },
+    "event_date": {
+      "description": "When the notice, audit, or log entry occurred (ISO 8601 date).",
+      "type": "string",
+      "format": "date"
+    },
+    "candidate_ref": {
+      "description": "Opaque, hashed candidate identifier. Never raw PII.",
+      "type": "string",
+      "minLength": 1
+    },
+    "bias_audit_ref": {
+      "description": "Independent bias audit reference. Required when disclosure_type is bias_audit_summary (LL144). null otherwise.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "auditor": { "type": "string" },
+        "scope": { "type": "string" },
+        "published_url": { "type": "string", "format": "uri" },
+        "adverse_impact_ratio": { "type": "number", "minimum": 0 }
+      }
+    },
+    "human_oversight": {
+      "description": "Human reviewer of the AI decision. Recommended for EU AI Act Annex III high-risk log entries. null when not applicable.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "reviewer_id": { "type": "string" },
+        "review_type": { "type": "string" }
+      }
+    },
+    "retention_class": {
+      "description": "Retention regime for this record.",
+      "type": "string",
+      "enum": ["standard-7yr", "litigation-hold", "regulatory-hold"],
+      "default": "standard-7yr"
+    },
+    "disclaimer": {
+      "description": "Optional, recommended. State that this is a governance artifact, not legal advice or a determination of compliance.",
+      "type": ["string", "null"]
+    },
+    "attestation": {
+      "description": "ed25519 signature over the canonical record hash, hash-chained to the previous record. Provides tamper-evidence for LL144's timing windows (10-business-day notice, 1-year audit) and EU AI Act logging. Same attestation model as the AI Claims Decision Card.",
+      "type": "object",
+      "required": [
+        "record_hash",
+        "signature",
+        "algorithm",
+        "signing_key_id",
+        "signed_at",
+        "chain_index",
+        "prev_record_hash"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "record_hash": {
+          "description": "SHA-256 of the canonical JSON with the attestation object excluded (64-char lowercase hex).",
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "signature": {
+          "description": "ed25519 signature over record_hash (128-char lowercase hex).",
+          "type": "string",
+          "pattern": "^[a-f0-9]{128}$"
+        },
+        "algorithm": {
+          "description": "Signature algorithm. Must be ed25519.",
+          "type": "string",
+          "const": "ed25519"
+        },
+        "signing_key_id": {
+          "description": "Identifier of the signing key.",
+          "type": "string",
+          "minLength": 1
+        },
+        "signed_at": {
+          "description": "Attestation timestamp (ISO 8601 datetime).",
+          "type": "string",
+          "format": "date-time"
+        },
+        "chain_index": {
+          "description": "Position in the hash chain. Starts at 0.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "prev_record_hash": {
+          "description": "record_hash of the preceding record in the chain, or null for chain_index 0.",
+          "type": ["string", "null"],
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "disclosure_type": { "const": "bias_audit_summary" } } },
+      "then": {
+        "properties": { "bias_audit_ref": { "type": "object" } },
+        "required": ["bias_audit_ref"]
+      }
+    }
+  ]
+}
